@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-03T09:37:55.747Z",
+    "updated_at": "2026-12-03T09:40:55.096Z",
     "first_prize": {
       "series": "PS",
       "number": "629693",
@@ -17,7 +17,36 @@
     "consolation_prize": {
       "number": "629693",
       "amount": 5000
-    }
+    },
+    "second_prize": [
+      {
+        "series": "PS",
+        "number": "446934",
+        "amount": 3000000
+      }
+    ],
+    "third_prize": [
+      "669042"
+    ],
+    "fourth_prize": [
+      "0653",
+      "4923",
+      "7678",
+      "2361",
+      "5220",
+      "9801",
+      "6570",
+      "8703",
+      "0342",
+      "2681",
+      "0480",
+      "0518",
+      "3901",
+      "3468",
+      "1190",
+      "1856",
+      "9771"
+    ]
   },
   "2026-12-02": {
     "scheme_id": "dhanalekshmi",
