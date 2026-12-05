@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-05T09:37:54.740Z",
+    "updated_at": "2026-12-05T09:40:55.391Z",
     "first_prize": {
       "series": "KD",
       "number": "465734",
@@ -17,7 +17,37 @@
     "consolation_prize": {
       "number": "465734",
       "amount": 5000
-    }
+    },
+    "second_prize": [
+      {
+        "series": "KC",
+        "number": "238965",
+        "amount": 3000000
+      }
+    ],
+    "third_prize": [
+      "634489"
+    ],
+    "fourth_prize": [
+      "8707",
+      "7229",
+      "1838",
+      "7097",
+      "9747",
+      "2524",
+      "0365",
+      "3504",
+      "6476",
+      "2244",
+      "6037",
+      "4544",
+      "5306",
+      "7762",
+      "0417",
+      "3987",
+      "0248",
+      "2477"
+    ]
   },
   "2026-12-04": {
     "scheme_id": "suvarna-keralam",
