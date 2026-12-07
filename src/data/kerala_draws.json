@@ -1,4 +1,24 @@
 {
+  "2026-12-07": {
+    "scheme_id": "bhagyathara",
+    "draw_number": "BT-83",
+    "draw_name": "BHAGYATHARA",
+    "draw_name_ml": "ഭാഗ്യതാര",
+    "draw_date": "2026-12-07",
+    "draw_time": "3:00 PM",
+    "status": "LIVE_PRELIMINARY",
+    "source": "google_apps_script",
+    "updated_at": "2026-12-07T09:41:54.795Z",
+    "first_prize": {
+      "series": "BL",
+      "number": "350970",
+      "amount": 10000000
+    },
+    "consolation_prize": {
+      "number": "350970",
+      "amount": 5000
+    }
+  },
   "2026-12-06": {
     "scheme_id": "samrudhi",
     "draw_number": "SM-84",
