@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import keralaDraws from '../data/kerala_draws.json';
+import { formatPrizeShort } from '../lib/kerala-utils';
 
 export const GET: APIRoute = async () => {
   const draws = Object.values(keralaDraws).slice(0, 10);
@@ -17,7 +18,7 @@ export const GET: APIRoute = async () => {
       const ticket = draw.first_prize
         ? `${draw.first_prize.series} ${draw.first_prize.number}`
         : 'Result Declared';
-      const amount = draw.first_prize?.amount ? `₹${(draw.first_prize.amount / 100000).toFixed(0)} Lakhs` : '₹75 Lakhs';
+      const amount = draw.first_prize?.amount ? formatPrizeShort(draw.first_prize.amount) : '₹1 Crore';
       const pubDate = draw.draw_date
         ? new Date(`${draw.draw_date}T15:00:00+05:30`).toUTCString()
         : new Date().toUTCString();

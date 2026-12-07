@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { KERALA_WEEKLY_SCHEMES } from '../../../data/schemes';
+import { KERALA_WEEKLY_SCHEMES, KERALA_BUMPERS } from '../../../data/schemes';
 
 function getSchemeForDateStr(dateStr: string) {
   try {
@@ -10,6 +10,30 @@ function getSchemeForDateStr(dateStr: string) {
   } catch {
     return null;
   }
+}
+
+function resolveBumperInfo(drawNumber?: string, drawName?: string, schemeId?: string) {
+  const dn = (drawNumber || '').toUpperCase();
+  const nm = (drawName || '').toUpperCase();
+  const isBumper = /^BR-/i.test(dn) || /BUMPER/i.test(nm) || /bumper/i.test(schemeId || '');
+  if (!isBumper) return null;
+
+  const matched = KERALA_BUMPERS.find(b => b.code.toUpperCase() === dn || b.id === schemeId);
+  if (matched) {
+    return {
+      scheme_id: matched.id,
+      draw_name: matched.name.toUpperCase(),
+      draw_name_ml: matched.nameMl,
+      draw_time: '2:00 PM'
+    };
+  }
+  const cleanName = nm || (dn ? `KERALA BUMPER ${dn}` : 'KERALA BUMPER LOTTERY');
+  return {
+    scheme_id: schemeId && schemeId !== 'kerala-lottery' ? schemeId : 'kerala-bumper',
+    draw_name: cleanName,
+    draw_name_ml: drawName ? cleanName : 'കേരള ബമ്പർ ഭാഗ്യക്കുറി',
+    draw_time: '2:00 PM'
+  };
 }
 
 const REPO_OWNER = 'dearresultlive';
@@ -48,12 +72,21 @@ export const POST: APIRoute = async ({ request }) => {
       series,
       number,
       amount = 10000000,
+      consolation_amount,
       second_series,
       second_number,
+      second_amount,
       second_prize,
       third_prize,
+      third_prize_amount,
       fourth_prize,
+      fourth_prize_amount,
       fifth_prize,
+      fifth_prize_amount,
+      sixth_prize,
+      seventh_prize,
+      eighth_prize,
+      ninth_prize,
       stage = 'STAGE_1_FIRST_PRIZE',
       source = 'admin',
       github_token
@@ -144,66 +177,106 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const dayScheme = getSchemeForDateStr(date);
-    const resolvedSchemeId = (scheme_id && scheme_id !== 'kerala-lottery') ? scheme_id : (dayScheme ? dayScheme.id : (existing.scheme_id || 'kerala-lottery'));
-    const resolvedDrawName = (draw_name && draw_name !== 'KERALA LOTTERY') ? draw_name : (dayScheme ? dayScheme.name.toUpperCase() : (existing.draw_name || 'KERALA LOTTERY'));
-    const resolvedDrawNameMl = (draw_name_ml && draw_name_ml !== 'കേരള ലോട്ടറി') ? draw_name_ml : (dayScheme ? dayScheme.nameMl : (existing.draw_name_ml || 'കേരള ലോട്ടറി'));
+    const bumperInfo = resolveBumperInfo(draw_number, draw_name, scheme_id);
 
-    const updatedEntry = {
+    const resolvedSchemeId = bumperInfo
+      ? bumperInfo.scheme_id
+      : (scheme_id && scheme_id !== 'kerala-lottery')
+        ? scheme_id
+        : (dayScheme ? dayScheme.id : (existing.scheme_id || 'kerala-lottery'));
+
+    const resolvedDrawName = bumperInfo
+      ? bumperInfo.draw_name
+      : (draw_name && draw_name !== 'KERALA LOTTERY')
+        ? draw_name.toUpperCase()
+        : (dayScheme ? dayScheme.name.toUpperCase() : (existing.draw_name || 'KERALA LOTTERY'));
+
+    const resolvedDrawNameMl = bumperInfo
+      ? bumperInfo.draw_name_ml
+      : (draw_name_ml && draw_name_ml !== 'കേരള ലോട്ടറി')
+        ? draw_name_ml
+        : (dayScheme ? dayScheme.nameMl : (existing.draw_name_ml || 'കേരള ലോട്ടറി'));
+
+    const defaultConsolation = bumperInfo ? 100000 : (dayScheme?.consolationPrize || 5000);
+    const defaultSecondAmt = bumperInfo ? 5000000 : (dayScheme?.secondPrize || 3000000);
+    const defaultThirdAmt = bumperInfo ? 500000 : (dayScheme?.thirdPrize || 500000);
+    const isFirstPublishForDate = !existing.first_prize?.number;
+
+    const pickBetterArray = (incoming?: any[], prev?: any[]) => {
+      if (!Array.isArray(incoming) || incoming.length === 0) return prev;
+      if (source === 'admin_force' || !Array.isArray(prev)) return incoming;
+      return incoming.length >= prev.length ? incoming : prev;
+    };
+
+    const updatedEntry: Record<string, any> = {
       ...existing,
       scheme_id: resolvedSchemeId,
       draw_number: draw_number || existing.draw_number || (dayScheme ? `${dayScheme.code}-LIVE` : '3PM-LIVE'),
       draw_name: resolvedDrawName,
       draw_name_ml: resolvedDrawNameMl,
       draw_date: date,
-      draw_time: '3:00 PM',
+      draw_time: bumperInfo ? bumperInfo.draw_time : '3:00 PM',
       status: source === 'admin' ? 'ADMIN_OVERRIDE' : 'LIVE_PRELIMINARY',
       source: source,
       updated_at: new Date().toISOString(),
       first_prize: {
         series: cleanSeries,
         number: cleanNumber,
-        amount: Number(amount) || 10000000
+        amount: Number(amount) || (dayScheme?.firstPrize || 10000000)
       },
-      consolation_prize: existing.consolation_prize || {
+      consolation_prize: {
         number: cleanNumber,
-        amount: 5000
+        amount: Number(consolation_amount) || existing.consolation_prize?.amount || defaultConsolation
       }
     };
 
-    if (second_prize && Array.isArray(second_prize) && second_prize.length > 0) {
-      updatedEntry.second_prize = second_prize;
+    const nextSecond = pickBetterArray(second_prize, existing.second_prize);
+    if (nextSecond) {
+      updatedEntry.second_prize = nextSecond;
     } else if (second_number) {
       updatedEntry.second_prize = [
         {
           series: (second_series || '').trim().toUpperCase(),
           number: String(second_number).trim().padStart(6, '0'),
-          amount: 3000000
+          amount: Number(second_amount) || defaultSecondAmt
         }
       ];
-    } else if (existing.second_prize) {
-      updatedEntry.second_prize = existing.second_prize;
     }
 
-    if (third_prize && Array.isArray(third_prize) && third_prize.length > 0) {
-      updatedEntry.third_prize = third_prize;
-    } else if (existing.third_prize) {
-      updatedEntry.third_prize = existing.third_prize;
+    const nextThird = pickBetterArray(third_prize, existing.third_prize);
+    if (nextThird) {
+      updatedEntry.third_prize = nextThird;
+      updatedEntry.third_prize_amount = Number(third_prize_amount) || existing.third_prize_amount || defaultThirdAmt;
     }
 
-    if (fourth_prize && Array.isArray(fourth_prize) && fourth_prize.length > 0) {
-      updatedEntry.fourth_prize = fourth_prize;
-    } else if (existing.fourth_prize) {
-      updatedEntry.fourth_prize = existing.fourth_prize;
+    const nextFourth = pickBetterArray(fourth_prize, existing.fourth_prize);
+    if (nextFourth) {
+      updatedEntry.fourth_prize = nextFourth;
+      if (fourth_prize_amount || existing.fourth_prize_amount) {
+        updatedEntry.fourth_prize_amount = Number(fourth_prize_amount) || existing.fourth_prize_amount;
+      }
     }
 
-    if (fifth_prize && Array.isArray(fifth_prize) && fifth_prize.length > 0) {
-      updatedEntry.fifth_prize = fifth_prize;
-    } else if (existing.fifth_prize) {
-      updatedEntry.fifth_prize = existing.fifth_prize;
+    const nextFifth = pickBetterArray(fifth_prize, existing.fifth_prize);
+    if (nextFifth) {
+      updatedEntry.fifth_prize = nextFifth;
+      if (fifth_prize_amount || existing.fifth_prize_amount) {
+        updatedEntry.fifth_prize_amount = Number(fifth_prize_amount) || existing.fifth_prize_amount;
+      }
     }
-    if (existing.sixth_prize) updatedEntry.sixth_prize = existing.sixth_prize;
-    if (existing.seventh_prize) updatedEntry.seventh_prize = existing.seventh_prize;
-    if (existing.eighth_prize) updatedEntry.eighth_prize = existing.eighth_prize;
+
+    const nextSixth = pickBetterArray(sixth_prize, existing.sixth_prize);
+    if (nextSixth) updatedEntry.sixth_prize = nextSixth;
+
+    const nextSeventh = pickBetterArray(seventh_prize, existing.seventh_prize);
+    if (nextSeventh) updatedEntry.seventh_prize = nextSeventh;
+
+    const nextEighth = pickBetterArray(eighth_prize, existing.eighth_prize);
+    if (nextEighth) updatedEntry.eighth_prize = nextEighth;
+
+    const nextNinth = pickBetterArray(ninth_prize, existing.ninth_prize);
+    if (nextNinth) updatedEntry.ninth_prize = nextNinth;
+
     if (existing.official_pdf_url) updatedEntry.official_pdf_url = existing.official_pdf_url;
 
     // Put updated entry at the top of the map
@@ -216,9 +289,11 @@ export const POST: APIRoute = async ({ request }) => {
     const newContentBase64 = utf8ToBase64(JSON.stringify(newDb, null, 2));
     const commitMsg = source === 'admin'
       ? `feat(live): admin override 1st prize ${cleanSeries} ${cleanNumber} for ${date}`
-      : stage === 'STAGE_2_FULL_RESULTS'
-        ? `feat(live): auto-scrape full 1st to 5th prize tiers for ${date} (${draw_number || cleanSeries})`
-        : `feat(live): auto-scrape 1st prize ${cleanSeries} ${cleanNumber} for ${date}`;
+      : (stage === 'STAGE_2_FULL_RESULTS' || stage === 'STAGE_3_COMPLETE' || stage === 'STAGE_4_WITH_6TH')
+        ? `feat(live): auto-scrape full prize tiers (${stage.toLowerCase()}) for ${date} (${draw_number || cleanSeries})`
+        : stage === 'STAGE_2_PARTIAL'
+          ? `feat(live): auto-scrape 2nd-4th prize update for ${date} (${draw_number || cleanSeries})`
+          : `feat(live): auto-scrape 1st prize ${cleanSeries} ${cleanNumber} for ${date}`;
 
     const putRes = await fetch(getUrl, {
       method: 'PUT',
@@ -270,7 +345,7 @@ export const POST: APIRoute = async ({ request }) => {
     const tgToken = body.telegram_bot_token || env.TELEGRAM_BOT_TOKEN;
     const tgChatId = body.telegram_chat_id || env.TELEGRAM_CHAT_ID || '@keralallive3pm';
 
-    if (tgToken && tgChatId && stage !== 'STAGE_2_FULL_RESULTS') {
+    if (tgToken && tgChatId && (isFirstPublishForDate || source === 'admin')) {
       try {
         const formattedAmount = (Number(amount) >= 10000000)
           ? `₹${(Number(amount) / 10000000).toFixed(0)} Crore`

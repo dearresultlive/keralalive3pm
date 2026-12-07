@@ -1,4 +1,4 @@
-import { KERALA_WEEKLY_SCHEMES, type KeralaSchemeInfo } from '../data/schemes';
+import { KERALA_WEEKLY_SCHEMES, getSchemeForDateStr, type KeralaSchemeInfo } from '../data/schemes';
 
 export function getISTNow(): Date {
   const now = new Date();
@@ -86,4 +86,77 @@ export function cleanTicketNumber(input: string): { series: string; number: stri
     };
   }
   return { series: '', number: cleaned, full: cleaned };
+}
+
+export function formatPrizeShort(val: number): string {
+  if (val >= 10000000) {
+    const cr = val / 10000000;
+    return `₹${Number.isInteger(cr) ? cr : cr.toFixed(1)} Crore`;
+  }
+  if (val >= 100000) {
+    const lk = val / 100000;
+    return `₹${Number.isInteger(lk) ? lk : lk.toFixed(1)} Lakhs`;
+  }
+  return formatINR(val);
+}
+
+export function isBumperDraw(draw?: any): boolean {
+  if (!draw) return false;
+  return /^BR-/i.test(draw.draw_number || '') || /BUMPER/i.test(draw.draw_name || '') || /bumper/i.test(draw.scheme_id || '');
+}
+
+export function resolveDrawPrizeAmounts(draw?: any, dateStr?: string) {
+  const scheme = getSchemeForDateStr(draw?.draw_date || dateStr);
+  const bumper = isBumperDraw(draw);
+  const firstThirdItem = String(draw?.third_prize?.[0] || '').trim();
+  const isLegacy4DigitThird = firstThirdItem.length === 4 && !bumper;
+
+  if (bumper) {
+    return {
+      first: draw?.first_prize?.amount || 120000000,
+      consolation: draw?.consolation_prize?.amount || 100000,
+      second: draw?.second_prize?.[0]?.amount || 5000000,
+      third: draw?.third_prize_amount || 500000,
+      fourth: draw?.fourth_prize_amount || 300000,
+      fifth: draw?.fifth_prize_amount || 200000,
+      sixth: draw?.sixth_prize_amount || 5000,
+      seventh: draw?.seventh_prize_amount || 2000,
+      eighth: draw?.eighth_prize_amount || 1000,
+      ninth: draw?.ninth_prize_amount || 500,
+      isBumper: true,
+      isLegacy4DigitThird: false
+    };
+  }
+
+  if (isLegacy4DigitThird) {
+    return {
+      first: draw?.first_prize?.amount || 7500000,
+      consolation: draw?.consolation_prize?.amount || 8000,
+      second: draw?.second_prize?.[0]?.amount || 500000,
+      third: draw?.third_prize_amount || 5000,
+      fourth: draw?.fourth_prize_amount || 2000,
+      fifth: draw?.fifth_prize_amount || 1000,
+      sixth: draw?.sixth_prize_amount || 500,
+      seventh: draw?.seventh_prize_amount || 200,
+      eighth: draw?.eighth_prize_amount || 100,
+      ninth: draw?.ninth_prize_amount || 100,
+      isBumper: false,
+      isLegacy4DigitThird: true
+    };
+  }
+
+  return {
+    first: draw?.first_prize?.amount || scheme.firstPrize,
+    consolation: draw?.consolation_prize?.amount || scheme.consolationPrize,
+    second: draw?.second_prize?.[0]?.amount || scheme.secondPrize,
+    third: draw?.third_prize_amount || scheme.thirdPrize,
+    fourth: draw?.fourth_prize_amount || scheme.fourthPrize,
+    fifth: draw?.fifth_prize_amount || scheme.fifthPrize,
+    sixth: draw?.sixth_prize_amount || scheme.sixthPrize,
+    seventh: draw?.seventh_prize_amount || scheme.seventhPrize,
+    eighth: draw?.eighth_prize_amount || scheme.eighthPrize,
+    ninth: draw?.ninth_prize_amount || scheme.ninthPrize,
+    isBumper: false,
+    isLegacy4DigitThird: false
+  };
 }

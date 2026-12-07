@@ -7,6 +7,15 @@ export interface KeralaSchemeInfo {
   dayMl: string;
   firstPrize: number;
   firstPrizeFormatted: string;
+  consolationPrize: number;
+  secondPrize: number;
+  thirdPrize: number;
+  fourthPrize: number;
+  fifthPrize: number;
+  sixthPrize: number;
+  seventhPrize: number;
+  eighthPrize: number;
+  ninthPrize: number;
   ticketPrice: number;
   color: string;
   badgeBg: string;
@@ -23,6 +32,15 @@ export const KERALA_WEEKLY_SCHEMES: Record<number, KeralaSchemeInfo> = {
     dayMl: 'ഞായർ',
     firstPrize: 10000000,
     firstPrizeFormatted: '₹1 Crore',
+    consolationPrize: 5000,
+    secondPrize: 2500000,
+    thirdPrize: 500000,
+    fourthPrize: 5000,
+    fifthPrize: 2000,
+    sixthPrize: 1000,
+    seventhPrize: 500,
+    eighthPrize: 200,
+    ninthPrize: 100,
     ticketPrice: 50,
     color: '#0284c7',
     badgeBg: 'bg-sky-500'
@@ -36,6 +54,15 @@ export const KERALA_WEEKLY_SCHEMES: Record<number, KeralaSchemeInfo> = {
     dayMl: 'തിങ്കൾ',
     firstPrize: 10000000,
     firstPrizeFormatted: '₹1 Crore',
+    consolationPrize: 5000,
+    secondPrize: 3000000,
+    thirdPrize: 500000,
+    fourthPrize: 5000,
+    fifthPrize: 2000,
+    sixthPrize: 1000,
+    seventhPrize: 500,
+    eighthPrize: 200,
+    ninthPrize: 100,
     ticketPrice: 50,
     color: '#2563eb',
     badgeBg: 'bg-blue-600'
@@ -47,9 +74,18 @@ export const KERALA_WEEKLY_SCHEMES: Record<number, KeralaSchemeInfo> = {
     nameMl: 'സ്ത്രീ ശക്തി',
     day: 'Tuesday',
     dayMl: 'ചൊവ്വ',
-    firstPrize: 7500000,
-    firstPrizeFormatted: '₹75 Lakhs',
-    ticketPrice: 40,
+    firstPrize: 10000000,
+    firstPrizeFormatted: '₹1 Crore',
+    consolationPrize: 5000,
+    secondPrize: 3000000,
+    thirdPrize: 500000,
+    fourthPrize: 5000,
+    fifthPrize: 2000,
+    sixthPrize: 1000,
+    seventhPrize: 500,
+    eighthPrize: 200,
+    ninthPrize: 100,
+    ticketPrice: 50,
     color: '#db2777',
     badgeBg: 'bg-pink-600'
   },
@@ -62,6 +98,15 @@ export const KERALA_WEEKLY_SCHEMES: Record<number, KeralaSchemeInfo> = {
     dayMl: 'ബുധൻ',
     firstPrize: 10000000,
     firstPrizeFormatted: '₹1 Crore',
+    consolationPrize: 5000,
+    secondPrize: 3000000,
+    thirdPrize: 500000,
+    fourthPrize: 5000,
+    fifthPrize: 2000,
+    sixthPrize: 1000,
+    seventhPrize: 500,
+    eighthPrize: 200,
+    ninthPrize: 100,
     ticketPrice: 50,
     color: '#ea580c',
     badgeBg: 'bg-orange-600'
@@ -73,9 +118,18 @@ export const KERALA_WEEKLY_SCHEMES: Record<number, KeralaSchemeInfo> = {
     nameMl: 'കാരുണ്യ പ്ലസ്',
     day: 'Thursday',
     dayMl: 'വ്യാഴം',
-    firstPrize: 8000000,
-    firstPrizeFormatted: '₹80 Lakhs',
-    ticketPrice: 40,
+    firstPrize: 10000000,
+    firstPrizeFormatted: '₹1 Crore',
+    consolationPrize: 5000,
+    secondPrize: 3000000,
+    thirdPrize: 500000,
+    fourthPrize: 5000,
+    fifthPrize: 2000,
+    sixthPrize: 1000,
+    seventhPrize: 500,
+    eighthPrize: 200,
+    ninthPrize: 100,
+    ticketPrice: 50,
     color: '#7c3aed',
     badgeBg: 'bg-violet-600'
   },
@@ -88,6 +142,15 @@ export const KERALA_WEEKLY_SCHEMES: Record<number, KeralaSchemeInfo> = {
     dayMl: 'വെള്ളി',
     firstPrize: 10000000,
     firstPrizeFormatted: '₹1 Crore',
+    consolationPrize: 5000,
+    secondPrize: 3000000,
+    thirdPrize: 500000,
+    fourthPrize: 5000,
+    fifthPrize: 2000,
+    sixthPrize: 1000,
+    seventhPrize: 500,
+    eighthPrize: 200,
+    ninthPrize: 100,
     ticketPrice: 50,
     color: '#059669',
     badgeBg: 'bg-emerald-600'
@@ -99,21 +162,46 @@ export const KERALA_WEEKLY_SCHEMES: Record<number, KeralaSchemeInfo> = {
     nameMl: 'കാരുണ്യ',
     day: 'Saturday',
     dayMl: 'ശനി',
-    firstPrize: 8000000,
-    firstPrizeFormatted: '₹80 Lakhs',
-    ticketPrice: 40,
+    firstPrize: 10000000,
+    firstPrizeFormatted: '₹1 Crore',
+    consolationPrize: 5000,
+    secondPrize: 2500000,
+    thirdPrize: 1000000,
+    fourthPrize: 5000,
+    fifthPrize: 2000,
+    sixthPrize: 1000,
+    seventhPrize: 500,
+    eighthPrize: 200,
+    ninthPrize: 100,
+    ticketPrice: 50,
     color: '#b45309',
     badgeBg: 'bg-amber-700'
   }
 };
 
+export function getSchemeForDateStr(dateStr?: string): KeralaSchemeInfo {
+  if (dateStr) {
+    try {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (y && m && d) {
+        const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+        const day = dt.getUTCDay();
+        if (KERALA_WEEKLY_SCHEMES[day]) return KERALA_WEEKLY_SCHEMES[day];
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  return KERALA_WEEKLY_SCHEMES[1];
+}
+
 export const KERALA_BUMPERS = [
-  { id: 'thiruvonam-bumper', code: 'BR-93', name: 'Thiruvonam (Onam) Bumper', nameMl: 'തിരുവോണം ബമ്പർ', firstPrize: '₹25 Crore', drawMonth: 'September' },
-  { id: 'vishu-bumper', code: 'BR-90', name: 'Vishu Bumper', nameMl: 'വിഷു ബമ്പർ', firstPrize: '₹12 Crore', drawMonth: 'May' },
-  { id: 'xmas-new-year-bumper', code: 'BR-95', name: 'Xmas New Year Bumper', nameMl: 'ക്രിസ്മസ് ന്യൂ ഇയർ ബമ്പർ', firstPrize: '₹20 Crore', drawMonth: 'January' },
-  { id: 'pooja-bumper', code: 'BR-94', name: 'Pooja Bumper', nameMl: 'പൂജ ബമ്പർ', firstPrize: '₹12 Crore', drawMonth: 'November' },
-  { id: 'monsoon-bumper', code: 'BR-92', name: 'Monsoon Bumper', nameMl: 'മൺസൂൺ ബമ്പർ', firstPrize: '₹10 Crore', drawMonth: 'July' },
-  { id: 'summer-bumper', code: 'BR-89', name: 'Summer Bumper', nameMl: 'സമ്മർ ബമ്പർ', firstPrize: '₹10 Crore', drawMonth: 'March' }
+  { id: 'xmas-new-year-bumper', code: 'BR-113', name: 'Xmas New Year Bumper', nameMl: 'ക്രിസ്മസ് ന്യൂ ഇയർ ബമ്പർ', firstPrize: '₹25 Crore', drawMonth: 'February' },
+  { id: 'pooja-bumper', code: 'BR-112', name: 'Pooja Bumper', nameMl: 'പൂജ ബമ്പർ', firstPrize: '₹12 Crore', drawMonth: 'November' },
+  { id: 'thiruvonam-bumper', code: 'BR-111', name: 'Thiruvonam (Onam) Bumper', nameMl: 'തിരുവോണം ബമ്പർ', firstPrize: '₹25 Crore', drawMonth: 'September' },
+  { id: 'monsoon-bumper', code: 'BR-110', name: 'Monsoon Bumper', nameMl: 'മൺസൂൺ ബമ്പർ', firstPrize: '₹10 Crore', drawMonth: 'July' },
+  { id: 'vishu-bumper', code: 'BR-109', name: 'Vishu Bumper', nameMl: 'വിഷു ബമ്പർ', firstPrize: '₹12 Crore', drawMonth: 'May' },
+  { id: 'summer-bumper', code: 'BR-108', name: 'Summer Bumper', nameMl: 'സമ്മർ ബമ്പർ', firstPrize: '₹10 Crore', drawMonth: 'March' }
 ];
 
 export const BUMPER_SCHEMES = KERALA_BUMPERS;

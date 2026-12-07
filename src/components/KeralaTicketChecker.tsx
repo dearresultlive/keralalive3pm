@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import confetti from 'canvas-confetti';
-import { cleanTicketNumber, formatINR } from '../lib/kerala-utils';
+import { cleanTicketNumber, formatINR, formatPrizeShort, resolveDrawPrizeAmounts } from '../lib/kerala-utils';
 import type { KeralaPrizeData } from './LiveKeralaResults';
 import defaultDrawsData from '../data/kerala_draws.json';
 
@@ -26,6 +26,22 @@ export default function KeralaTicketChecker({ draws = fallbackDraws }: Props) {
 
   const activeDraw = effectiveDraws[selectedDate];
 
+  const matchListEntry = (list: string[] | undefined, full: string, num: string, series: string, last4: string) => {
+    if (!list || list.length === 0) return null;
+    for (const raw of list) {
+      const item = String(raw).trim().toUpperCase();
+      if (item.length === 4) {
+        if (item === last4) return item;
+      } else if (/^[A-Z]{1,3}\s+[0-9]{6}$/.test(item)) {
+        const [itemSer, itemNum] = item.split(/\s+/);
+        if (itemNum === num && (!series || series === itemSer)) return item;
+      } else {
+        if (item.replace(/\s+/g, '') === num) return item;
+      }
+    }
+    return null;
+  };
+
   const handleCheck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ticketInput.trim() || !activeDraw) return;
@@ -34,6 +50,7 @@ export default function KeralaTicketChecker({ draws = fallbackDraws }: Props) {
     const num = parsed.number;
     const series = parsed.series;
     const last4 = num.slice(-4);
+    const prizeAmts = resolveDrawPrizeAmounts(activeDraw, selectedDate);
 
     // 1. Check 1st Prize
     if (activeDraw.first_prize) {
@@ -47,9 +64,9 @@ export default function KeralaTicketChecker({ draws = fallbackDraws }: Props) {
           checked: true,
           won: true,
           prizeRank: '1st Prize (ഒന്നാം സമ്മാനം)',
-          prizeAmount: activeDraw.first_prize.amount,
+          prizeAmount: prizeAmts.first,
           matchedNumber: `${fpSeries} ${fpNum}`,
-          message: '🎉 Bumper Winner! 1st Prize ₹75 Lakh / ₹1 Crore!'
+          message: `🎉 Bumper Winner! 1st Prize ${formatPrizeShort(prizeAmts.first)}!`
         });
         return;
       }
@@ -61,9 +78,9 @@ export default function KeralaTicketChecker({ draws = fallbackDraws }: Props) {
           checked: true,
           won: true,
           prizeRank: 'Consolation Prize (സമാശ്വാസ സമ്മാനം)',
-          prizeAmount: activeDraw.consolation_prize?.amount || 8000,
+          prizeAmount: prizeAmts.consolation,
           matchedNumber: `${series} ${num}`,
-          message: '🎉 Congratulations! You won the Consolation Prize ₹8,000!'
+          message: `🎉 Congratulations! You won the Consolation Prize ${formatINR(prizeAmts.consolation)}!`
         });
         return;
       }
@@ -72,100 +89,120 @@ export default function KeralaTicketChecker({ draws = fallbackDraws }: Props) {
     // 2. Check 2nd Prize
     if (activeDraw.second_prize) {
       for (const sp of activeDraw.second_prize) {
-        if (sp.number === num) {
+        const spSeries = (sp.series || '').toUpperCase();
+        if (sp.number === num && (!spSeries || !series || spSeries === series)) {
           confetti({ particleCount: 100, spread: 70 });
+          const matched = spSeries ? `${spSeries} ${sp.number}` : sp.number;
           setCheckResult({
             checked: true,
             won: true,
             prizeRank: '2nd Prize (രണ്ടാം സമ്മാനം)',
-            prizeAmount: sp.amount || 500000,
-            matchedNumber: num,
-            message: '🎉 Congratulations! You won the 2nd Prize!'
+            prizeAmount: sp.amount || prizeAmts.second,
+            matchedNumber: matched,
+            message: !series && spSeries
+              ? `🎉 Number matched 2nd Prize (${matched})! Confirm series ${spSeries} on your ticket.`
+              : `🎉 Congratulations! You won the 2nd Prize ${formatPrizeShort(sp.amount || prizeAmts.second)}!`
           });
           return;
         }
       }
     }
 
-    // 3. Check 3rd Prize (Last 4 digits or exact 4)
-    if (activeDraw.third_prize?.includes(last4) || activeDraw.third_prize?.includes(num)) {
-      confetti({ particleCount: 50, spread: 50 });
+    // 3. Check 3rd Prize (Full 6-digit in current schemes / 4-digit in legacy)
+    const hit3 = matchListEntry(activeDraw.third_prize, parsed.full, num, series, last4);
+    if (hit3) {
+      confetti({ particleCount: 70, spread: 60 });
       setCheckResult({
         checked: true,
         won: true,
         prizeRank: '3rd Prize (മൂന്നാം സമ്മാനം)',
-        prizeAmount: 5000,
-        matchedNumber: last4,
-        message: '🎉 Congratulations! You won the 3rd Prize ₹5,000!'
+        prizeAmount: prizeAmts.third,
+        matchedNumber: hit3,
+        message: `🎉 Congratulations! You won the 3rd Prize ${formatINR(prizeAmts.third)}!`
       });
       return;
     }
 
-    // 4. Check 4th Prize (₹2,000)
-    if (activeDraw.fourth_prize?.includes(last4)) {
+    // 4. Check 4th Prize
+    const hit4 = matchListEntry(activeDraw.fourth_prize, parsed.full, num, series, last4);
+    if (hit4) {
       confetti({ particleCount: 40 });
       setCheckResult({
         checked: true,
         won: true,
         prizeRank: '4th Prize (നാലാം സമ്മാനം)',
-        prizeAmount: 2000,
-        matchedNumber: last4,
-        message: '🎉 Congratulations! You won the 4th Prize ₹2,000!'
+        prizeAmount: prizeAmts.fourth,
+        matchedNumber: hit4,
+        message: `🎉 Congratulations! You won the 4th Prize ${formatINR(prizeAmts.fourth)}!`
       });
       return;
     }
 
-    // 5. Check 5th Prize (₹1,000)
-    if (activeDraw.fifth_prize?.includes(last4)) {
+    // 5. Check 5th Prize
+    const hit5 = matchListEntry(activeDraw.fifth_prize, parsed.full, num, series, last4);
+    if (hit5) {
       confetti({ particleCount: 30 });
       setCheckResult({
         checked: true,
         won: true,
         prizeRank: '5th Prize (അഞ്ചാം സമ്മാനം)',
-        prizeAmount: 1000,
-        matchedNumber: last4,
-        message: '🎉 Congratulations! You won the 5th Prize ₹1,000!'
+        prizeAmount: prizeAmts.fifth,
+        matchedNumber: hit5,
+        message: `🎉 Congratulations! You won the 5th Prize ${formatINR(prizeAmts.fifth)}!`
       });
       return;
     }
 
-    // 6. Check 6th Prize (₹500)
+    // 6. Check 6th Prize
     if (activeDraw.sixth_prize?.includes(last4)) {
       confetti({ particleCount: 20 });
       setCheckResult({
         checked: true,
         won: true,
         prizeRank: '6th Prize (ആറാം സമ്മാനം)',
-        prizeAmount: 500,
+        prizeAmount: prizeAmts.sixth,
         matchedNumber: last4,
-        message: '🎉 Congratulations! You won the 6th Prize ₹500!'
+        message: `🎉 Congratulations! You won the 6th Prize ${formatINR(prizeAmts.sixth)}!`
       });
       return;
     }
 
-    // 7. Check 7th Prize (₹200)
+    // 7. Check 7th Prize
     if (activeDraw.seventh_prize?.includes(last4)) {
       confetti({ particleCount: 15 });
       setCheckResult({
         checked: true,
         won: true,
         prizeRank: '7th Prize (ഏഴാം സമ്മാനം)',
-        prizeAmount: 200,
+        prizeAmount: prizeAmts.seventh,
         matchedNumber: last4,
-        message: '🎉 Congratulations! You won the 7th Prize ₹200!'
+        message: `🎉 Congratulations! You won the 7th Prize ${formatINR(prizeAmts.seventh)}!`
       });
       return;
     }
 
-    // 8. Check 8th Prize (₹100)
+    // 8. Check 8th Prize
     if (activeDraw.eighth_prize?.includes(last4)) {
       setCheckResult({
         checked: true,
         won: true,
         prizeRank: '8th Prize (എട്ടാം സമ്മാനം)',
-        prizeAmount: 100,
+        prizeAmount: prizeAmts.eighth,
         matchedNumber: last4,
-        message: '🎉 You won the 8th Prize ₹100!'
+        message: `🎉 You won the 8th Prize ${formatINR(prizeAmts.eighth)}!`
+      });
+      return;
+    }
+
+    // 9. Check 9th Prize
+    if (activeDraw.ninth_prize?.includes(last4)) {
+      setCheckResult({
+        checked: true,
+        won: true,
+        prizeRank: '9th Prize (ഒമ്പതാം സമ്മാനം)',
+        prizeAmount: prizeAmts.ninth,
+        matchedNumber: last4,
+        message: `🎉 You won the 9th Prize ${formatINR(prizeAmts.ninth)}!`
       });
       return;
     }

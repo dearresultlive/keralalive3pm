@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import keralaDraws from '../data/kerala_draws.json';
-import { getISTNow, getISTDateString, getYesterdayKeralaScheme, formatIndianRupees } from '../lib/kerala-utils';
+import { getISTNow, getISTDateString, getYesterdayKeralaScheme, formatIndianRupees, formatPrizeShort, resolveDrawPrizeAmounts } from '../lib/kerala-utils';
 
 const istNow = getISTNow();
 const yesterday = new Date(istNow);
@@ -23,9 +23,8 @@ const firstPrizeTicket = yesterdayDraw?.first_prize
 
 const drawName = yesterdayDraw?.draw_name || yesterdayScheme.name;
 const drawNumber = yesterdayDraw?.draw_number || yesterdayScheme.code;
-const firstPrizeAmount = yesterdayDraw?.first_prize?.amount
-  ? `₹${(yesterdayDraw.first_prize.amount / 100000).toFixed(0)} Lakhs`
-  : yesterdayScheme.firstPrizeFormatted;
+const prizeAmts = resolveDrawPrizeAmounts(yesterdayDraw, yesterdayDateStr);
+const firstPrizeAmount = formatPrizeShort(prizeAmts.first);
 
 const pageTitle = `Kerala Lottery Result Yesterday 3 PM • ${drawName} (${drawNumber}) Winners`;
 const pageDescription = `Check yesterday's Kerala lottery result 3:00 PM for ${drawName} (${drawNumber}). Winning 1st prize ${firstPrizeAmount} ticket ${firstPrizeTicket}, full gazette list & prize chart.`;
@@ -67,7 +66,7 @@ const faqItems = [
             Kerala Lottery Result Yesterday (3:00 PM)
           </h1>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
-            Draw Scheme: <strong class="text-emerald-800">{yesterdayScheme.name}</strong> • Date: <span class="font-mono font-bold text-slate-800">{yesterdayDraw?.draw_date || 'Yesterday'}</span>
+            Draw Scheme: <strong class="text-emerald-800">{drawName}</strong> • Date: <span class="font-mono font-bold text-slate-800">{yesterdayDraw?.draw_date || 'Yesterday'}</span>
           </p>
         </div>
         <a
@@ -88,7 +87,7 @@ const faqItems = [
         </div>
 
         <div class="inline-block bg-amber-100 text-amber-950 border border-amber-300 px-3 py-1 rounded-full text-xs font-bold mb-3">
-          1st Prize: {formatIndianRupees(yesterdayDraw.first_prize.amount || yesterdayScheme.firstPrize)}
+          1st Prize: {formatIndianRupees(prizeAmts.first)}
         </div>
 
         <div class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-widest text-slate-950 font-mono my-3 selection:bg-amber-300 selection:text-slate-950">
@@ -122,7 +121,7 @@ const faqItems = [
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-            Full Prize Breakdown (1st to 8th Prize)
+            Full Prize Breakdown (1st to 9th Prize)
           </h2>
           <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-mono font-bold border border-slate-200">
             {yesterdayDraw.draw_number}
@@ -135,7 +134,7 @@ const faqItems = [
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Consolation Prize</span>
               <span class="text-xs font-bold text-slate-700">
-                {formatIndianRupees(yesterdayDraw.consolation_prize.amount || 8000)} Each
+                {formatIndianRupees(prizeAmts.consolation)} Each
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -155,7 +154,7 @@ const faqItems = [
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">2nd Prize</span>
               <span class="text-xs font-bold text-slate-700">
-                {formatIndianRupees(yesterdayDraw.second_prize[0]?.amount || 500000)} Each
+                {formatIndianRupees(prizeAmts.second)} Each
               </span>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -168,17 +167,17 @@ const faqItems = [
           </div>
         )}
 
-        <!-- 3rd to 8th Prize Grid -->
+        <!-- 3rd to 9th Prize Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {yesterdayDraw.third_prize && yesterdayDraw.third_prize.length > 0 && (
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-800 uppercase">3rd Prize (₹5,000)</span>
-                <span class="text-[11px] text-slate-500 font-mono font-medium">Last 4 digits</span>
+                <span class="text-xs font-bold text-slate-800 uppercase">3rd Prize ({formatIndianRupees(prizeAmts.third)})</span>
+                <span class="text-[11px] text-slate-500 font-mono font-medium">{prizeAmts.isLegacy4DigitThird ? 'Last 4 digits' : 'Winning Ticket'}</span>
               </div>
               <div class="flex flex-wrap gap-1.5 font-mono text-xs">
                 {yesterdayDraw.third_prize.map((num: string) => (
-                  <span class="bg-white px-2 py-0.5 rounded text-slate-900 border border-slate-200 font-bold">{num}</span>
+                  <span class="bg-white px-2.5 py-1 rounded text-slate-900 border border-slate-200 font-bold">{num}</span>
                 ))}
               </div>
             </div>
@@ -187,8 +186,8 @@ const faqItems = [
           {yesterdayDraw.fourth_prize && yesterdayDraw.fourth_prize.length > 0 && (
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-800 uppercase">4th Prize (₹2,000)</span>
-                <span class="text-[11px] text-slate-500 font-mono font-medium">Last 4 digits</span>
+                <span class="text-xs font-bold text-slate-800 uppercase">4th Prize ({formatIndianRupees(prizeAmts.fourth)})</span>
+                <span class="text-[11px] text-slate-500 font-mono font-medium">{(yesterdayDraw.fourth_prize[0]?.length || 0) >= 6 ? '6-Digit Ticket' : 'Last 4 digits'}</span>
               </div>
               <div class="flex flex-wrap gap-1.5 font-mono text-xs">
                 {yesterdayDraw.fourth_prize.map((num: string) => (
@@ -201,8 +200,8 @@ const faqItems = [
           {yesterdayDraw.fifth_prize && yesterdayDraw.fifth_prize.length > 0 && (
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-800 uppercase">5th Prize (₹1,000)</span>
-                <span class="text-[11px] text-slate-500 font-mono font-medium">Last 4 digits</span>
+                <span class="text-xs font-bold text-slate-800 uppercase">5th Prize ({formatIndianRupees(prizeAmts.fifth)})</span>
+                <span class="text-[11px] text-slate-500 font-mono font-medium">{(yesterdayDraw.fifth_prize[0]?.length || 0) >= 6 ? '6-Digit Ticket' : 'Last 4 digits'}</span>
               </div>
               <div class="flex flex-wrap gap-1.5 font-mono text-xs">
                 {yesterdayDraw.fifth_prize.map((num: string) => (
@@ -215,7 +214,7 @@ const faqItems = [
           {yesterdayDraw.sixth_prize && yesterdayDraw.sixth_prize.length > 0 && (
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-800 uppercase">6th Prize (₹500)</span>
+                <span class="text-xs font-bold text-slate-800 uppercase">6th Prize ({formatIndianRupees(prizeAmts.sixth)})</span>
                 <span class="text-[11px] text-slate-500 font-mono font-medium">Last 4 digits</span>
               </div>
               <div class="flex flex-wrap gap-1.5 font-mono text-xs">
@@ -229,7 +228,7 @@ const faqItems = [
           {yesterdayDraw.seventh_prize && yesterdayDraw.seventh_prize.length > 0 && (
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-800 uppercase">7th Prize (₹100)</span>
+                <span class="text-xs font-bold text-slate-800 uppercase">7th Prize ({formatIndianRupees(prizeAmts.seventh)})</span>
                 <span class="text-[11px] text-slate-500 font-mono font-medium">Last 4 digits</span>
               </div>
               <div class="flex flex-wrap gap-1.5 font-mono text-xs">
@@ -243,11 +242,25 @@ const faqItems = [
           {yesterdayDraw.eighth_prize && yesterdayDraw.eighth_prize.length > 0 && (
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-800 uppercase">8th Prize (₹100)</span>
+                <span class="text-xs font-bold text-slate-800 uppercase">8th Prize ({formatIndianRupees(prizeAmts.eighth)})</span>
                 <span class="text-[11px] text-slate-500 font-mono font-medium">Last 4 digits</span>
               </div>
               <div class="flex flex-wrap gap-1.5 font-mono text-xs">
                 {yesterdayDraw.eighth_prize.map((num: string) => (
+                  <span class="bg-white px-2 py-0.5 rounded text-slate-900 border border-slate-200 font-bold">{num}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {yesterdayDraw.ninth_prize && yesterdayDraw.ninth_prize.length > 0 && (
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-800 uppercase">9th Prize ({formatIndianRupees(prizeAmts.ninth)})</span>
+                <span class="text-[11px] text-slate-500 font-mono font-medium">Last 4 digits</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+                {yesterdayDraw.ninth_prize.map((num: string) => (
                   <span class="bg-white px-2 py-0.5 rounded text-slate-900 border border-slate-200 font-bold">{num}</span>
                 ))}
               </div>

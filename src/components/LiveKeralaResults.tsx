@@ -4,8 +4,11 @@ import {
   getISTDateString,
   getTodayKeralaScheme,
   getKeralaDrawCountdown,
-  formatINR
+  formatINR,
+  formatPrizeShort,
+  resolveDrawPrizeAmounts
 } from '../lib/kerala-utils';
+import { getSchemeForDateStr } from '../data/schemes';
 import { useLanguage } from '../lib/i18n';
 import LanguageToggle from './LanguageToggle';
 import defaultDrawsData from '../data/kerala_draws.json';
@@ -27,6 +30,11 @@ export interface KeralaPrizeData {
   sixth_prize?: string[];
   seventh_prize?: string[];
   eighth_prize?: string[];
+  ninth_prize?: string[];
+  third_prize_amount?: number;
+  fourth_prize_amount?: number;
+  fifth_prize_amount?: number;
+  sixth_prize_amount?: number;
   official_pdf_url?: string;
 }
 
@@ -108,6 +116,8 @@ export default function LiveKeralaResults({
   }, []);
 
   const activeDraw = drawsDb[activeDateStr] || null;
+  const activeScheme = useMemo(() => getSchemeForDateStr(activeDateStr), [activeDateStr]);
+  const prizeAmounts = useMemo(() => resolveDrawPrizeAmounts(activeDraw, activeDateStr), [activeDraw, activeDateStr]);
   const isDeclared = Boolean(activeDraw?.first_prize?.number);
 
   // Auto-poll every 25 seconds when in live draw window (2:55 PM to 4:30 PM IST) and today's draw is not declared
@@ -191,15 +201,15 @@ export default function LiveKeralaResults({
         <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white p-2.5 sm:p-4 flex items-center justify-between border-b border-amber-500/40">
           <div>
             <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-black text-white ${todayScheme.badgeBg} shadow-xs`}>
-                {activeDraw?.draw_number || todayScheme.code}
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-black text-white ${prizeAmounts.isBumper ? 'bg-amber-600' : activeScheme.badgeBg} shadow-xs`}>
+                {activeDraw?.draw_number || activeScheme.code}
               </span>
               <h2 className="font-black text-base sm:text-lg text-white">
-                {lang === 'ml' ? (activeDraw?.draw_name_ml || todayScheme.nameMl) : (activeDraw?.draw_name || todayScheme.name)}
+                {lang === 'ml' ? (activeDraw?.draw_name_ml || activeScheme.nameMl) : (activeDraw?.draw_name || activeScheme.name)}
               </h2>
             </div>
             <p className="text-[10px] sm:text-[11px] text-emerald-200 mt-0.5">
-              Draw Date: <span className="font-bold text-white">{activeDateStr.split('-').reverse().join('/')}</span> • 3:00 PM IST
+              Draw Date: <span className="font-bold text-white">{activeDateStr.split('-').reverse().join('/')}</span> • {activeDraw?.draw_time || '3:00 PM'} IST
             </p>
           </div>
 
@@ -208,7 +218,7 @@ export default function LiveKeralaResults({
               {lang === 'ml' ? 'ഒന്നാം സമ്മാനം' : '1st Prize Amount'}
             </span>
             <span className="text-base sm:text-xl font-black text-white font-mono">
-              {formatINR(activeDraw?.first_prize?.amount || todayScheme.firstPrize)}
+              {formatINR(prizeAmounts.first)}
             </span>
           </div>
         </div>
@@ -239,27 +249,34 @@ export default function LiveKeralaResults({
               {/* Huge 1st Prize Ticket Number */}
               <div className="py-2 sm:py-3 bg-amber-50/70 border-2 border-amber-300 rounded-2xl shadow-inner max-w-md mx-auto">
                 <span className="text-[11px] sm:text-xs font-black text-amber-800 uppercase tracking-widest block mb-0.5 sm:mb-1">
-                  {lang === 'ml' ? '🏆 ഒന്നാം സമ്മാന വിജയി (₹' + (activeDraw.first_prize?.amount ? (activeDraw.first_prize.amount / 100000) + ' ലക്ഷം' : '75 ലക്ഷം') + ')' : '🏆 1st Prize Winning Ticket Number'}
+                  {lang === 'ml' ? `🏆 ഒന്നാം സമ്മാന വിജയി (${formatPrizeShort(prizeAmounts.first)})` : `🏆 1st Prize Winning Ticket (${formatPrizeShort(prizeAmounts.first)})`}
                 </span>
                 <div className="font-mono font-black text-4xl sm:text-6xl text-emerald-950 tracking-wider">
                   <span className="text-amber-600 mr-2">{activeDraw.first_prize?.series}</span>
                   <span>{activeDraw.first_prize?.number}</span>
                 </div>
-                {activeDraw.consolation_prize?.amount && (
+                {prizeAmounts.consolation > 0 && (
                   <p className="text-[11px] sm:text-xs text-slate-600 font-bold mt-1">
-                    {lang === 'ml' ? 'സമാശ്വാസ സമ്മാനം: ₹8,000 (മറ്റു എല്ലാ സീരീസുകൾക്കും)' : 'Consolation Prize: ₹8,000 for matching number in other series'}
+                    {lang === 'ml'
+                      ? `സമാശ്വാസ സമ്മാനം: ${formatINR(prizeAmounts.consolation)} (മറ്റു എല്ലാ സീരീസുകൾക്കും)`
+                      : `Consolation Prize: ${formatINR(prizeAmounts.consolation)} for matching number in other series`}
                   </p>
                 )}
               </div>
 
               {/* 2nd Prize Card */}
               {activeDraw.second_prize && activeDraw.second_prize.length > 0 && (
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 sm:p-3 max-w-md mx-auto">
-                  <span className="text-xs font-black text-slate-700 uppercase block mb-1">
-                    {lang === 'ml' ? '🥈 രണ്ടാം സമ്മാനം (₹5,00,000)' : '🥈 2nd Prize (₹5,00,000)'}
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 sm:p-3 max-w-lg mx-auto">
+                  <span className="text-xs font-black text-slate-700 uppercase block mb-1.5">
+                    {lang === 'ml' ? `🥈 രണ്ടാം സമ്മാനം (${formatINR(prizeAmounts.second)})` : `🥈 2nd Prize (${formatINR(prizeAmounts.second)})`}
                   </span>
-                  <div className="font-mono font-black text-2xl text-slate-900 tracking-wider">
-                    {activeDraw.second_prize.map(p => `${p.series ? p.series + ' ' : ''}${p.number}`).join(', ')}
+                  <div className={`font-mono font-black text-slate-900 tracking-wider ${activeDraw.second_prize.length > 2 ? 'grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-sm sm:text-base' : 'text-2xl'}`}>
+                    {activeDraw.second_prize.map((p, idx) => (
+                      <span key={`p2-${idx}`} className={activeDraw.second_prize!.length > 2 ? 'bg-white py-1 px-2 rounded-lg border border-slate-200' : ''}>
+                        {`${p.series ? p.series + ' ' : ''}${p.number}`}
+                        {activeDraw.second_prize!.length <= 2 && idx < activeDraw.second_prize!.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
                   </div>
                 </div>
               )}
@@ -316,7 +333,7 @@ export default function LiveKeralaResults({
               <p className="text-sm font-bold text-slate-700 max-w-md mx-auto">
                 {lang === 'ml'
                   ? 'ഇന്നത്തെ 3:00 PM ഭാഗ്യക്കുറി നറുക്കെടുപ്പ് ലൈവ് ആയി നടക്കുന്നു. ഒന്നാം സമ്മാന നമ്പർ ഏതാനും നിമിഷങ്ങൾക്കകം ഇവിടെ അപ്ഡേറ്റ് ആകും.'
-                  : "Today's 3:00 PM draw is taking place. 1st Prize ₹75 Lakh ticket number will appear here within moments."}
+                  : `Today's 3:00 PM draw is taking place. 1st Prize ${todayScheme.firstPrizeFormatted} ticket number will appear here within moments.`}
               </p>
               <div className="flex items-center justify-center gap-2 font-mono text-xs text-slate-500 pt-1">
                 <span className="animate-pulse">Auto-checking live updates...</span>
@@ -421,11 +438,11 @@ export default function LiveKeralaResults({
 
       </div>
 
-      {/* 3rd to 8th Prize Tables (Visible When Result is Declared) */}
+      {/* 3rd to 9th Prize Tables (Visible When Result is Declared) */}
       {isDeclared && (
         <div className="space-y-3 animate-in fade-in duration-300">
           
-          {/* 3rd Prize (₹1,00,000 / ₹5,000) */}
+          {/* 3rd Prize */}
           {activeDraw.third_prize && activeDraw.third_prize.length > 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
@@ -433,12 +450,18 @@ export default function LiveKeralaResults({
                   {lang === 'ml' ? '🥉 മൂന്നാം സമ്മാനം (3rd Prize)' : '🥉 3rd Prize'}
                 </span>
                 <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  ₹5,000
+                  {formatINR(prizeAmounts.third)}
                 </span>
               </div>
-              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 font-mono text-xs font-bold text-slate-900 text-center">
+              <div className={`font-mono text-xs font-bold text-slate-900 text-center ${
+                activeDraw.third_prize.length === 1
+                  ? 'flex justify-center'
+                  : (activeDraw.third_prize[0]?.length || 0) >= 6
+                    ? 'grid grid-cols-2 sm:grid-cols-5 gap-1.5'
+                    : 'grid grid-cols-5 sm:grid-cols-10 gap-1.5'
+              }`}>
                 {activeDraw.third_prize.map(n => (
-                  <span key={`p3-${n}`} className="bg-slate-50 py-1 rounded border border-slate-200/60">
+                  <span key={`p3-${n}`} className={`bg-slate-50 rounded border border-slate-200/60 ${activeDraw.third_prize!.length === 1 ? 'px-5 py-1.5 text-lg font-black text-emerald-950' : 'py-1'}`}>
                     {n}
                   </span>
                 ))}
@@ -452,9 +475,9 @@ export default function LiveKeralaResults({
               <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
                   <span className="font-black text-xs text-slate-800">4th Prize (നാലാം സമ്മാനം)</span>
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">₹2,000</span>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{formatINR(prizeAmounts.fourth)}</span>
                 </div>
-                <div className="grid grid-cols-5 gap-1.5 font-mono text-xs font-bold text-slate-900 text-center">
+                <div className={`grid gap-1.5 font-mono text-xs font-bold text-slate-900 text-center ${(activeDraw.fourth_prize[0]?.length || 0) >= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-5'}`}>
                   {activeDraw.fourth_prize.map(n => (
                     <span key={`p4-${n}`} className="bg-slate-50 py-1 rounded border border-slate-200/60">{n}</span>
                   ))}
@@ -466,9 +489,9 @@ export default function LiveKeralaResults({
               <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
                   <span className="font-black text-xs text-slate-800">5th Prize (അഞ്ചാം സമ്മാനം)</span>
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">₹1,000</span>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{formatINR(prizeAmounts.fifth)}</span>
                 </div>
-                <div className="grid grid-cols-5 gap-1.5 font-mono text-xs font-bold text-slate-900 text-center">
+                <div className={`grid gap-1.5 font-mono text-xs font-bold text-slate-900 text-center ${(activeDraw.fifth_prize[0]?.length || 0) >= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-5'}`}>
                   {activeDraw.fifth_prize.map(n => (
                     <span key={`p5-${n}`} className="bg-slate-50 py-1 rounded border border-slate-200/60">{n}</span>
                   ))}
@@ -477,16 +500,59 @@ export default function LiveKeralaResults({
             )}
           </div>
 
-          {/* 6th, 7th & 8th Prize Tables */}
+          {/* 6th Prize */}
+          {activeDraw.sixth_prize && activeDraw.sixth_prize.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+                <span className="font-black text-xs text-slate-800">6th Prize (ആറാം സമ്മാനം)</span>
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{formatINR(prizeAmounts.sixth)} (Last 4 Digits)</span>
+              </div>
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 font-mono text-[11px] font-bold text-slate-900 text-center">
+                {activeDraw.sixth_prize.map(n => (
+                  <span key={`p6-${n}`} className="bg-slate-50 py-1 rounded border border-slate-200/60">{n}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 7th, 8th & 9th Prize Tables */}
+          {activeDraw.seventh_prize && activeDraw.seventh_prize.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+                <span className="font-black text-xs text-slate-800">7th Prize (ഏഴാം സമ്മാനം)</span>
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{formatINR(prizeAmounts.seventh)} (Last 4 Digits)</span>
+              </div>
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 font-mono text-[11px] font-bold text-slate-900 text-center">
+                {activeDraw.seventh_prize.map(n => (
+                  <span key={`p7-${n}`} className="bg-slate-50 py-1 rounded border border-slate-200/60">{n}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {activeDraw.eighth_prize && activeDraw.eighth_prize.length > 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
                 <span className="font-black text-xs text-slate-800">8th Prize (എട്ടാം സമ്മാനം)</span>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">₹100 (Last 4 Digits)</span>
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{formatINR(prizeAmounts.eighth)} (Last 4 Digits)</span>
               </div>
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 font-mono text-[11px] font-bold text-slate-900 text-center">
                 {activeDraw.eighth_prize.map(n => (
                   <span key={`p8-${n}`} className="bg-slate-50 py-1 rounded border border-slate-200/60">{n}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeDraw.ninth_prize && activeDraw.ninth_prize.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+                <span className="font-black text-xs text-slate-800">9th Prize (ഒമ്പതാം സമ്മാനം)</span>
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{formatINR(prizeAmounts.ninth)} (Last 4 Digits)</span>
+              </div>
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 font-mono text-[11px] font-bold text-slate-900 text-center">
+                {activeDraw.ninth_prize.map(n => (
+                  <span key={`p9-${n}`} className="bg-slate-50 py-1 rounded border border-slate-200/60">{n}</span>
                 ))}
               </div>
             </div>
