@@ -1,4 +1,24 @@
 {
+  "2026-12-09": {
+    "scheme_id": "dhanalekshmi",
+    "draw_number": "DL-81",
+    "draw_name": "DHANALEKSHMI",
+    "draw_name_ml": "ധനലക്ഷ്മി",
+    "draw_date": "2026-12-09",
+    "draw_time": "3:00 PM",
+    "status": "LIVE_PRELIMINARY",
+    "source": "google_apps_script",
+    "updated_at": "2026-12-09T09:38:54.546Z",
+    "first_prize": {
+      "series": "DF",
+      "number": "449529",
+      "amount": 10000000
+    },
+    "consolation_prize": {
+      "number": "449529",
+      "amount": 5000
+    }
+  },
   "2026-12-08": {
     "scheme_id": "sthree-sakthi",
     "draw_number": "SS-549",
