@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-16T09:39:55.145Z",
+    "updated_at": "2026-12-16T09:41:54.904Z",
     "first_prize": {
       "series": "DN",
       "number": "814011",
@@ -28,7 +28,27 @@
     "third_prize": [
       "195822"
     ],
-    "third_prize_amount": 500000
+    "third_prize_amount": 500000,
+    "fourth_prize": [
+      "7860",
+      "4283",
+      "5079",
+      "0499",
+      "0952",
+      "2327",
+      "3890",
+      "9528",
+      "3278",
+      "6888",
+      "9797",
+      "8998",
+      "0318",
+      "3266",
+      "9164",
+      "4053",
+      "2492"
+    ],
+    "fourth_prize_amount": 5000
   },
   "2026-12-15": {
     "scheme_id": "sthree-sakthi",
