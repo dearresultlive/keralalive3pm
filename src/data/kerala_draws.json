@@ -1,4 +1,24 @@
 {
+  "2026-12-19": {
+    "scheme_id": "karunya",
+    "draw_number": "KR-780",
+    "draw_name": "KARUNYA",
+    "draw_name_ml": "കാരുണ്യ",
+    "draw_date": "2026-12-19",
+    "draw_time": "3:00 PM",
+    "status": "LIVE_PRELIMINARY",
+    "source": "google_apps_script",
+    "updated_at": "2026-12-19T09:38:55.144Z",
+    "first_prize": {
+      "series": "KM",
+      "number": "426339",
+      "amount": 10000000
+    },
+    "consolation_prize": {
+      "number": "426339",
+      "amount": 5000
+    }
+  },
   "2026-12-18": {
     "scheme_id": "suvarna-keralam",
     "draw_number": "SK-82",
