@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-21T09:43:54.950Z",
+    "updated_at": "2026-12-21T09:44:55.796Z",
     "first_prize": {
       "series": "BJ",
       "number": "834015",
@@ -56,6 +56,7 @@
       "0613",
       "2717",
       "2843",
+      "3567",
       "8748"
     ],
     "fifth_prize_amount": 2000
