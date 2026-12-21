@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-21T09:39:55.784Z",
+    "updated_at": "2026-12-21T09:41:57.347Z",
     "first_prize": {
       "series": "BJ",
       "number": "834015",
@@ -28,7 +28,28 @@
     "third_prize": [
       "819853"
     ],
-    "third_prize_amount": 500000
+    "third_prize_amount": 500000,
+    "fourth_prize": [
+      "2623",
+      "0309",
+      "2823",
+      "8407",
+      "4130",
+      "0833",
+      "2602",
+      "4271",
+      "3897",
+      "0361",
+      "9724",
+      "6333",
+      "2539",
+      "6167",
+      "7877",
+      "0050",
+      "2810",
+      "7806"
+    ],
+    "fourth_prize_amount": 5000
   },
   "2026-12-20": {
     "scheme_id": "samrudhi",
