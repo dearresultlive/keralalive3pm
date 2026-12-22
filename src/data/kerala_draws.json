@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-22T09:39:57.317Z",
+    "updated_at": "2026-12-22T09:40:55.424Z",
     "first_prize": {
       "series": "SR",
       "number": "655163",
@@ -28,7 +28,28 @@
     "third_prize": [
       "359965"
     ],
-    "third_prize_amount": 500000
+    "third_prize_amount": 500000,
+    "fourth_prize": [
+      "6456",
+      "0411",
+      "2516",
+      "3165",
+      "2971",
+      "9882",
+      "5517",
+      "3024",
+      "1096",
+      "8555",
+      "8034",
+      "9066",
+      "6967",
+      "7212",
+      "6722",
+      "4001",
+      "3149",
+      "5170"
+    ],
+    "fourth_prize_amount": 5000
   },
   "2026-12-21": {
     "scheme_id": "bhagyathara",
