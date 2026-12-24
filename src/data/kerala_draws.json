@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-24T09:41:56.758Z",
+    "updated_at": "2026-12-24T09:43:55.015Z",
     "first_prize": {
       "series": "PE",
       "number": "355130",
@@ -50,7 +50,16 @@
       "9121",
       "9313"
     ],
-    "fourth_prize_amount": 5000
+    "fourth_prize_amount": 5000,
+    "fifth_prize": [
+      "0046",
+      "0803",
+      "4216",
+      "6375",
+      "8154",
+      "9331"
+    ],
+    "fifth_prize_amount": 2000
   },
   "2026-12-23": {
     "scheme_id": "dhanalekshmi",
