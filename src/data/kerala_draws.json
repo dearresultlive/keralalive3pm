@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-25T09:39:55.194Z",
+    "updated_at": "2026-12-25T09:42:55.187Z",
     "first_prize": {
       "series": "RA",
       "number": "890156",
@@ -17,7 +17,18 @@
     "consolation_prize": {
       "number": "890156",
       "amount": 5000
-    }
+    },
+    "second_prize": [
+      {
+        "series": "RC",
+        "number": "744673",
+        "amount": 3000000
+      }
+    ],
+    "third_prize": [
+      "700752"
+    ],
+    "third_prize_amount": 500000
   },
   "2026-12-24": {
     "scheme_id": "karunya-plus",
