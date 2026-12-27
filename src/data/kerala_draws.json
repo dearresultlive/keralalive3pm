@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-27T09:39:55.424Z",
+    "updated_at": "2026-12-27T09:40:54.985Z",
     "first_prize": {
       "series": "MD",
       "number": "686107",
@@ -17,7 +17,18 @@
     "consolation_prize": {
       "number": "686107",
       "amount": 5000
-    }
+    },
+    "second_prize": [
+      {
+        "series": "MH",
+        "number": "868641",
+        "amount": 2500000
+      }
+    ],
+    "third_prize": [
+      "767005"
+    ],
+    "third_prize_amount": 500000
   },
   "2026-12-26": {
     "scheme_id": "karunya",
