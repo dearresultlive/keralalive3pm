@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-28T09:40:55.060Z",
+    "updated_at": "2026-12-28T09:42:54.710Z",
     "first_prize": {
       "series": "BY",
       "number": "399941",
@@ -47,9 +47,19 @@
       "2156",
       "1787",
       "9684",
-      "6459"
+      "6459",
+      "8743"
     ],
-    "fourth_prize_amount": 5000
+    "fourth_prize_amount": 5000,
+    "fifth_prize": [
+      "4474",
+      "6211",
+      "2442",
+      "7740",
+      "9325",
+      "9511"
+    ],
+    "fifth_prize_amount": 2000
   },
   "2026-12-27": {
     "scheme_id": "samrudhi",
