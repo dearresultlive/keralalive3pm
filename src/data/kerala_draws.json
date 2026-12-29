@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-29T09:38:55.347Z",
+    "updated_at": "2026-12-29T09:40:54.879Z",
     "first_prize": {
       "series": "SM",
       "number": "307296",
@@ -17,7 +17,18 @@
     "consolation_prize": {
       "number": "307296",
       "amount": 5000
-    }
+    },
+    "second_prize": [
+      {
+        "series": "SK",
+        "number": "659938",
+        "amount": 3000000
+      }
+    ],
+    "third_prize": [
+      "795453"
+    ],
+    "third_prize_amount": 500000
   },
   "2026-12-28": {
     "scheme_id": "bhagyathara",
