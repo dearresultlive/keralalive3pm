@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-31T09:39:55.235Z",
+    "updated_at": "2026-12-31T09:41:55.334Z",
     "first_prize": {
       "series": "PW",
       "number": "305120",
@@ -28,7 +28,28 @@
     "third_prize": [
       "284105"
     ],
-    "third_prize_amount": 500000
+    "third_prize_amount": 500000,
+    "fourth_prize": [
+      "8766",
+      "4835",
+      "4043",
+      "6034",
+      "1775",
+      "9014",
+      "1227",
+      "5841",
+      "8307",
+      "8245",
+      "5727",
+      "5514",
+      "7104",
+      "3502",
+      "3047",
+      "1959",
+      "1858",
+      "2496"
+    ],
+    "fourth_prize_amount": 5000
   },
   "2026-12-30": {
     "scheme_id": "dhanalekshmi",
