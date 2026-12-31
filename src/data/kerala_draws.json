@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2026-12-31T09:42:54.902Z",
+    "updated_at": "2026-12-31T09:43:54.891Z",
     "first_prize": {
       "series": "PW",
       "number": "305120",
@@ -52,6 +52,7 @@
     ],
     "fourth_prize_amount": 5000,
     "fifth_prize": [
+      "0331",
       "0734",
       "1696",
       "3193",
