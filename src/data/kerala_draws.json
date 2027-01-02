@@ -8,7 +8,7 @@
     "draw_time": "3:00 PM",
     "status": "LIVE_PRELIMINARY",
     "source": "google_apps_script",
-    "updated_at": "2027-01-02T09:42:55.181Z",
+    "updated_at": "2027-01-02T09:43:55.030Z",
     "first_prize": {
       "series": "KM",
       "number": "680959",
@@ -50,7 +50,16 @@
       "9600",
       "9949"
     ],
-    "fourth_prize_amount": 5000
+    "fourth_prize_amount": 5000,
+    "fifth_prize": [
+      "0668",
+      "3317",
+      "6583",
+      "6847",
+      "7241",
+      "8471"
+    ],
+    "fifth_prize_amount": 2000
   },
   "2027-01-01": {
     "scheme_id": "suvarna-keralam",
